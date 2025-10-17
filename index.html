@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Leave Management System</title>
+  <style>
+    /* ======= BASE STYLES ======= */
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+      transition: 0.3s ease;
+    }
+    body {
+      background: linear-gradient(135deg, #004aad, #00c6ff);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+    }
+    h2, h3 { text-align: center; margin-bottom: 20px; }
+
+    .container {
+      width: 95%;
+      max-width: 750px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      padding: 35px;
+      margin: 20px 0;
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+      animation: fadeIn 0.8s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 12px;
+      border: none;
+      outline: none;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      font-size: 15px;
+    }
+    input::placeholder, textarea::placeholder { color: #e0e0e0; }
+
+    textarea { resize: none; min-height: 70px; }
+
+    button {
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      border: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    button:hover { transform: translateY(-3px); opacity: 0.9; }
+
+    .logout-btn {
+      background: crimson;
+      width: auto;
+      float: right;
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+
+    .switch {
+      text-align: center;
+      margin-top: 15px;
+    }
+    .switch span {
+      color: #fff;
+      cursor: pointer;
+      text-decoration: underline;
+      font-weight: 500;
+    }
+
+    /* ======= LEAVE ITEMS ======= */
+    .leave-item {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 15px;
+      margin-top: 10px;
+      color: #fff;
+      border-left: 5px solid transparent;
+    }
+    .leave-item:hover { transform: translateY(-2px); }
+    .status { font-weight: bold; }
+
+    .approved { color: #00ff88; border-left-color: #00ff88; }
+    .rejected { color: #ff4d6d; border-left-color: #ff4d6d; }
+    .pending { color: #ffc107; border-left-color: #ffc107; }
+
+    /* ======= DASHBOARD SUMMARY ======= */
+    .summary {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 15px;
+      border-radius: 15px;
+      text-align: center;
+      width: 30%;
+      min-width: 110px;
+    }
+    .card h3 { margin: 5px 0; font-size: 24px; }
+
+    /* ======= FOOTER ======= */
+    footer {
+      text-align: center;
+      padding: 15px 10px;
+      color: white;
+      opacity: 0.85;
+      font-size: 14px;
+      margin-top: auto;
+    }
+    footer a {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    @media(max-width:600px){
+      .container { padding: 25px; }
+      .card { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ======= LOGIN SECTION ======= -->
+  <div class="container" id="loginSection">
+    <h2>Welcome Back 👋</h2>
+    <label>Username</label>
+    <input type="text" id="loginUsername" placeholder="Enter username" />
+    <label>Password</label>
+    <input type="password" id="loginPassword" placeholder="Enter password" />
+    <button onclick="login()">Login</button>
+    <div class="switch">Don't have an account? <span onclick="showRegister()">Register</span></div>
+  </div>
+
+  <!-- ======= REGISTER SECTION ======= -->
+  <div class="container" id="registerSection" style="display:none;">
+    <h2>Create Staff Account 🧾</h2>
+    <label>Username</label>
+    <input type="text" id="regUsername" placeholder="Choose username" />
+    <label>Password</label>
+    <input type="password" id="regPassword" placeholder="Choose password" />
+    <button onclick="register()">Register</button>
+    <div class="switch">Already have an account? <span onclick="showLogin()">Login</span></div>
+  </div>
+
+  <!-- ======= STAFF DASHBOARD ======= -->
+  <div class="container" id="staffSection" style="display:none;">
+    <h2>Staff Dashboard 🧑‍💼</h2>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+    <form id="leaveForm">
+      <label>Leave Type:</label>
+      <select id="leaveType">
+        <option value="Casual">Casual</option>
+        <option value="Sick">Sick</option>
+        <option value="Annual">Annual</option>
+      </select>
+      <label>Start Date:</label>
+      <input type="date" id="startDate" required />
+      <label>End Date:</label>
+      <input type="date" id="endDate" required />
+      <label>Reason:</label>
+      <textarea id="reason" placeholder="Reason for leave" required></textarea>
+      <button type="submit">Submit Leave Request</button>
+    </form>
+    <h3>Your Leave Requests</h3>
+    <div id="leaveList"></div>
+  </div>
+
+  <!-- ======= ADMIN DASHBOARD ======= -->
+  <div class="container" id="adminSection" style="display:none;">
+    <h2>Admin Dashboard 🛠️</h2>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+    <div class="summary">
+      <div class="card"><h3 id="totalPending">0</h3><p>Pending</p></div>
+      <div class="card"><h3 id="totalApproved">0</h3><p>Approved</p></div>
+      <div class="card"><h3 id="totalRejected">0</h3><p>Rejected</p></div>
+    </div>
+    <div id="adminList"></div>
+  </div>
+
+  <footer>
+    © 2025 Staff Leave Management System | Designed with ❤️ by Safiyyah Muhammad zakaria
+  </footer>
+
+  <!-- ======= SCRIPT ======= -->
+  <script>
+    // NOTE: still uses localStorage. To connect Firebase, paste firebase script here later.
+
+    const loginSection = document.getElementById("loginSection");
+    const registerSection = document.getElementById("registerSection");
+    const staffSection = document.getElementById("staffSection");
+    const adminSection = document.getElementById("adminSection");
+    const leaveForm = document.getElementById("leaveForm");
+    const leaveList = document.getElementById("leaveList");
+    const adminList = document.getElementById("adminList");
+
+    const users = JSON.parse(localStorage.getItem("users")) || [
+      { username: "admin", password: "admin123", role: "admin" },
+    ];
+
+    function showRegister() {
+      loginSection.style.display = "none";
+      registerSection.style.display = "block";
+    }
+    function showLogin() {
+      registerSection.style.display = "none";
+      loginSection.style.display = "block";
+    }
+
+    function register() {
+      const username = document.getElementById("regUsername").value.trim();
+      const password = document.getElementById("regPassword").value.trim();
+      if (!username || !password) return alert("Fill all fields!");
+      if (users.find((u) => u.username === username))
+        return alert("Username already exists!");
+      users.push({ username, password, role: "staff" });
+      localStorage.setItem("users", JSON.stringify(users));
+      alert("Account created successfully!");
+      showLogin();
+    }
+
+    function login() {
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+      const user = users.find(
+        (u) => u.username === username && u.password === password
+      );
+      if (!user) return alert("Invalid credentials!");
+      localStorage.setItem("loggedInUser", JSON.stringify(user));
+      showSection(user.role);
+    }
+
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      adminSection.style.display = "none";
+      staffSection.style.display = "none";
+      loginSection.style.display = "block";
+    }
+
+    function showSection(role) {
+      loginSection.style.display = "none";
+      registerSection.style.display = "none";
+      if (role === "staff") {
+        staffSection.style.display = "block";
+        displayLeaves();
+      } else {
+        adminSection.style.display = "block";
+        displayAdminList();
+      }
+    }
+
+    leaveForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const user = JSON.parse(localStorage.getItem("loggedInUser"));
+      const leave = {
+        id: Date.now(),
+        user: user.username,
+        type: document.getElementById("leaveType").value,
+        start: document.getElementById("startDate").value,
+        end: document.getElementById("endDate").value,
+        reason: document.getElementById("reason").value,
+        status: "Pending",
+      };
+      const leaves = JSON.parse(localStorage.getItem("leaves")) || [];
+      leaves.push(leave);
+      localStorage.setItem("leaves", JSON.stringify(leaves));
+      leaveForm.reset();
+      alert("Leave submitted!");
+      displayLeaves();
+    });
+
+    function displayLeaves() {
+      const user = JSON.parse(localStorage.getItem("loggedInUser"));
+      const leaves = JSON.parse(localStorage.getItem("leaves")) || [];
+      const myLeaves = leaves.filter((l) => l.user === user.username);
+      leaveList.innerHTML =
+        myLeaves.length === 0
+          ? "<p>No leave requests yet.</p>"
+          : myLeaves.map(
+              (l) => `
+          <div class="leave-item ${l.status.toLowerCase()}">
+            <p><b>Type:</b> ${l.type}</p>
+            <p><b>From:</b> ${l.start} to ${l.end}</p>
+            <p><b>Reason:</b> ${l.reason}</p>
+            <p><b>Status:</b> ${l.status}</p>
+          </div>`
+            ).join("");
+    }
+
+    function displayAdminList() {
+      const leaves = JSON.parse(localStorage.getItem("leaves")) || [];
+      if (leaves.length === 0) {
+        adminList.innerHTML = "<p>No leave requests yet.</p>";
+        updateSummary(0, 0, 0);
+        return;
+      }
+      adminList.innerHTML = leaves.map(
+        (l) => `
+        <div class="leave-item ${l.status.toLowerCase()}">
+          <p><b>User:</b> ${l.user}</p>
+          <p><b>Type:</b> ${l.type}</p>
+          <p><b>From:</b> ${l.start} to ${l.end}</p>
+          <p><b>Reason:</b> ${l.reason}</p>
+          <p><b>Status:</b> ${l.status}</p>
+          <button onclick="updateStatus(${l.id}, 'Approved')">Approve</button>
+          <button onclick="updateStatus(${l.id}, 'Rejected')">Reject</button>
+        </div>`
+      ).join("");
+
+      const pending = leaves.filter((l) => l.status === "Pending").length;
+      const approved = leaves.filter((l) => l.status === "Approved").length;
+      const rejected = leaves.filter((l) => l.status === "Rejected").length;
+      updateSummary(pending, approved, rejected);
+    }
+
+    function updateSummary(p, a, r) {
+      document.getElementById("totalPending").innerText = p;
+      document.getElementById("totalApproved").innerText = a;
+      document.getElementById("totalRejected").innerText = r;
+    }
+
+    function updateStatus(id, status) {
+      const leaves = JSON.parse(localStorage.getItem("leaves")) || [];
+      const updated = leaves.map((l) => (l.id === id ? { ...l, status } : l));
+      localStorage.setItem("leaves", JSON.stringify(updated));
+      displayAdminList();
+      alert("Leave " + status + "!");
+    }
+
+    window.onload = () => {
+      const user = JSON.parse(localStorage.getItem("loggedInUser"));
+      if (user) showSection(user.role);
+    };
+  </script>
+</body>
+</html>
